@@ -82,6 +82,7 @@ canvas#c.drag{cursor:grabbing}
 @keyframes gain{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-22px) scale(1);opacity:0}}
 @keyframes fixr{0%{transform:scale(2.6);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:.9}}
 #obj{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}#obj b{color:var(--acc);font-weight:700}#bkbtn{pointer-events:auto;cursor:pointer;margin-top:0}#bkbtn:hover .key{background:var(--ink);color:#000;text-shadow:none}
+#cam{position:absolute;left:44px;top:190px;width:210px;box-sizing:border-box;border:1px solid var(--line);padding:9px 12px;display:flex;flex-direction:column;gap:7px}#camg{display:grid;grid-template-columns:46px 1fr;gap:5px 10px;white-space:nowrap;align-items:center;font-size:13px}#camg .in{display:flex;align-items:center;justify-content:flex-start;color:var(--ink)}#camg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#camg .key{width:22px;height:22px;font-size:11px}#camg .key.wide{width:46px}#zmv{display:inline-flex;gap:7px;margin-left:4px}#zmv b{font-family:var(--disp);font-weight:400;font-size:16px;line-height:1;color:var(--line)}#zmv b.on{color:var(--ink)}#hud.sv #cam{top:130px}#hud.sv #scomp{top:318px;transform:none}
 #clkv{display:flex;gap:10px}#clkv b{font-family:var(--disp);font-weight:400;font-size:19px;line-height:1;color:var(--line)}#clkv b.on{color:var(--ink)}#legw .row{width:190px}#legw #leg{margin-top:6px}
 #dep .row,#brand .row,#legw .row{display:flex;align-items:center;gap:12px;font-size:14px}#brand .row{margin-top:8px}
 #wpn{position:absolute;right:44px;bottom:44px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
@@ -169,7 +170,8 @@ canvas#c.drag{cursor:grabbing}
 <div id="hud">
   <div id="brand"><div class="w">Submarines Thrice</div><div class="r"></div><div id="coach">Loading.</div><div id="stat"></div><div id="obj"></div><div class="row" id="bkbtn"><div class="key">B</div><span class="dim">Order of battle book</span></div></div>
   <div id="head"><div class="cap" id="hcap">Ordered course</div><div class="num" id="hdg">072°</div><div id="tape"><i></i></div></div>
-  <div id="legw"><div class="cap">Controls</div><div class="row"><div class="key" id="kT">T</div><span class="dim">Clock</span><span id="clkv"><b>×1</b><b>×2</b><b>×6</b></span></div><div class="row"><div class="key" id="kC">C</div><span class="dim">Centre camera</span></div><div class="row"><div class="key" id="kX">X</div><span class="dim">Cancel contact</span></div><div id="leg" data-s="0"></div></div>
+  <div id="legw"><div class="cap">Controls</div><div class="row"><div class="key" id="kT">T</div><span class="dim">Clock</span><span id="clkv"><b>×1</b><b>×2</b><b>×6</b></span></div><div class="row"><div class="key" id="kX">X</div><span class="dim">Cancel contact</span></div><div id="leg" data-s="0"></div></div>
+  <div id="cam"><div class="cap">Camera</div><div id="camg"></div></div>
   <div id="alert"></div>
   <div id="thr">
     <div class="row"><div class="key" id="kW">W</div><span class="dim">More steam</span></div>
@@ -195,7 +197,7 @@ canvas#c.drag{cursor:grabbing}
     <div id="wstat"></div><div id="wbar"><i></i></div>
     <div class="fire"><div class="key" id="kQ">Q</div><span class="dim" style="margin-right:16px">Scope</span><div class="key wide" id="kSp">Space</div><span class="dim">Fire</span></div></div>
   <div id="scope"><svg id="ret" viewBox="-41 -41 82 82"></svg><span id="scopeb"></span></div>
-  <div id="scomp"><div class="cap">Attack computer</div><div class="row"><div class="key" id="kM">M</div><span id="smk"></span></div><div id="smarks"></div><div id="ssol"></div><div class="row"><div class="key" id="kZ">Z</div><span class="dim" id="szm"></span></div></div>
+  <div id="scomp"><div class="cap">Attack computer</div><div class="row"><div class="key" id="kM">M</div><span id="smk"></span></div><div id="smarks"></div><div id="ssol"></div></div>
   <div id="tags"></div>
   <div class="cmp" id="cN">N</div><div class="cmp sm" id="cE">E</div><div class="cmp sm" id="cS">S</div><div class="cmp sm" id="cW">W</div>
   <div id="snd" aria-hidden="true"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h4l6-5v16l-6-5H2z"/><path d="M16 7.5c1.6 1.8 1.6 5.2 0 7"/><path d="M19.5 4.5c3.2 3.4 3.2 9.6 0 13"/></svg><span id="sndid"></span></div>
@@ -408,7 +410,7 @@ function loadLevel(n) { n = clamp(n, 1, LEVELS.length); const L = LEVELS[n - 1],
   Object.assign(wpn, { ld: -1, up: null, ldg: null, sel: 0, reload: 0, torps: 8, harps: 4, decoys: 4, noise: 4 }); scope.want = false; scope.up = 0;
   Object.assign(game, { level: n, state: 'play', hull: 100, datum: null, alarm: false, winT: 0, why: '', expo: 0, loudT: 0, nid: 0, bioFake: L[2].length === 1 && L[2][0] === 4, guide: !L[2].includes(0), tgt: L[4] === 'dd' ? L[2][Math.floor(rnd() * L[2].length)] : L[4] });
   Object.assign(helo, { on: L[3], state: 'deck', host: 1, t: 0, dips: 0, alt: 0, rest: 0, hdg: 0 });
-  [...ghosts, ...bioStreams].forEach(g => { g.pool.born.fill(-1e5); g.pool.geo.attributes.born.needsUpdate = true; }); sonar.data.fill(0); for (const arr of [sonar.trk, sonar.pred, sonar.hb]) for (const a of arr) a.fill(NaN); view.yaw = 0; view.pitch = 0; view.zoom = 1;
+  [...ghosts, ...bioStreams].forEach(g => { g.pool.born.fill(-1e5); g.pool.geo.attributes.born.needsUpdate = true; }); sonar.data.fill(0); for (const arr of [sonar.trk, sonar.pred, sonar.hb]) for (const a of arr) a.fill(NaN); view.yaw = 0; view.pitch = 0; view.zoom = 1; view.mag = 1;
   clk = 1; recReset(); document.body.classList.remove('aar'); say('Level ' + n + ' · ' + L[0]); }
 
 function stepSim(dt) {
@@ -885,7 +887,7 @@ window.addEventListener('keydown', e => { if (e.repeat) return;
   if (['KeyA', 'KeyD', 'KeyR', 'KeyF'].includes(e.code)) { helmOrder(e.code); held[e.code] = { t: wallT, acc: 0 }; }
   if (e.code === 'KeyT') { clk = (clk + 1) % CLOCKS.length; if (CLOCKS[clk] === 6 && !ffOK()) { clk = 0; say('No ×6 · ' + ffWhy); } else say('Clock ×' + CLOCKS[clk]); }
   if (e.code === 'KeyW') own.bell = Math.max(0, own.bell - 1); if (e.code === 'KeyS') own.bell = Math.min(BELLS.length - 1, own.bell + 1);
-  if (e.code === 'KeyC') view.home = true;
+  if (e.code === 'KeyC') { view.home = true; view.mag = 1; }
   if (/^Digit[1-4]$/.test(e.code)) { const n = +e.code[5], T = contacts[target];
     if (n >= 3) wpn.sel = wpn.sel === n ? 0 : n;
     else if (wpn.sel === n && wpn.ld >= 0 && !wpn.ldg && (target < 0 || wpn.ld === target)) { wpn.sel = 0; wpn.ld = -1; say('Weapons safe'); }                 // the same key again, with nothing new to load, makes safe
@@ -896,6 +898,7 @@ window.addEventListener('keydown', e => { if (e.repeat) return;
     if (q && q.des) { say(q.id + ' cancelled'); q.des = false; q.id = ''; }
     else if (k >= 0 && contacts[k].des && !contacts[k].dead) { const c = contacts[k]; say(c.id + ' cancelled'); Object.assign(c, { des: false, gained: false, cur: null, legs: [], rsg: SIGCAP, vs: 99, marks: [], fixed: false, rs: { W: 0, m: 0, S: 0, np: 0, vr: 0, acc: 0, B: 0, lb: null } }); if (target === k) target = -1; if (wpn.ld === k) wpn.ld = -1; } }
   if (e.code === 'KeyM') markTarget();
+  if (e.code === 'KeyZ' && !sm.sv && game.state === 'play') view.mag = (view.mag || 1) >= 4 ? 1 : (view.mag || 1) * 2;
   if (e.code === 'KeyZ' && sm.sv) { const f = 26 * view.zoom; view.zoom = f > 15 ? 8.6 / 26 : f > 6 ? 4.3 / 26 : 1; }      // periscope power: low, x3, x6
   if (e.code === 'KeyQ') { if (own.depth <= 26) scope.want = !scope.want; else say('Too deep for the periscope · order 25 ft'); }
   if (e.code === 'KeyH') { legStyle = (legStyle + 1) % 3; $('leg').dataset.s = legStyle; } });
@@ -904,7 +907,7 @@ window.addEventListener('blur', () => { for (const k in keys) if (keys[k]) setKe
 let drag = null;
 let press = null;
 canvas.addEventListener('pointerdown', e => { press = { h: hover, hb: hoverBio, m: 0 }; drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
-canvas.addEventListener('pointermove', e => { if (!drag) return; if (press) press.m += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); view.t = wallT; view.yaw += (e.clientX - drag.x) * 0.3; view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.25, -80, 88); drag = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointermove', e => { if (!drag) return; if (press) press.m += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); view.t = wallT; { const fs = game.state === 'aar' ? 1 : camera.fov / 36; view.yaw += (e.clientX - drag.x) * 0.3 * fs; view.pitch = clamp(view.pitch + (e.clientY - drag.y) * 0.25 * fs, -80, 88); } drag = { x: e.clientX, y: e.clientY }; });
 const endDrag = () => { view.t = wallT; drag = null; canvas.classList.remove('drag'); };
 canvas.addEventListener('pointerup', () => { if (press && press.m < 6) {      // a click, not a drag. On an unlabelled trace it labels it a contact and the tracker takes it up; on a contact it selects (or lets go of) its solution
     if (press.h >= 0 && !contacts[press.h].dead) { const c = contacts[press.h]; if (!c.des) { c.des = true; if (!c.id) c.id = 'S' + (++game.nid); say(c.id + ' · labelled a contact · tracking'); } else { target = target === press.h ? -1 : press.h; wpn.up = target >= 0 ? { k: target, t0: wallT, dur: 2.2 } : null; } }
@@ -1041,7 +1044,8 @@ $('tags').innerHTML = contacts.map((c, k) => `<div class="tag" id="tag${k}"><div
     book: '<path d="M3.5 5.500h6.5a2 2 0 0 1 2 2v11.500a2 2 0 0 0-2-1.500H3.500zM20.500 5.500H14a2 2 0 0 0-2 2v11.500a2 2 0 0 1 2-1.500h6.500z"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5"/><rect x="13.5" y="4" width="6.5" height="6.5"/><rect x="4" y="13.5" width="6.5" height="6.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5"/>' };
   const svg = n => `<svg viewBox="0 0 24 24">${I[n]}</svg>`, key = k => `<div class="key${k.length > 1 ? ' wide' : ''}">${k}</div>`;
-  const rows = [[svg('drag'), 'look'], [svg('wheel'), 'zoom'], [svg('point'), 'hear'], [svg('click'), 'target'], [key('Arrows'), 'look'], [key('N'), 'mute'], [key('H'), 'grid']];
+  const rows = [[svg('point'), 'hear'], [svg('click'), 'target'], [key('N'), 'mute'], [key('H'), 'grid']];
+  $('camg').innerHTML = `<span class="in">${svg('drag')}</span><span class="dim">Drag to look</span><span class="in">${key('Arrows')}</span><span class="dim">Look</span><span class="in">${svg('wheel')}</span><span class="dim" id="camw">Scroll in or out</span><span class="in"><div class="key" id="kC">C</div></span><span class="dim">Centre</span><span class="in"><div class="key" id="kZ">Z</div></span><span class="dim">Magnify <span id="zmv"></span></span>`;
   $('leg').innerHTML = rows.map(([i, p]) => `<div class="li"><span class="in">${i}</span><span class="pic">${svg(p)}</span></div>`).join(''); }
 $('bells').innerHTML = BELLS.map(([n]) => `<div class="bell"><i></i><span>${n}</span><b></b></div>`).join('');
 const bellEls = [...document.querySelectorAll('.bell')];
@@ -1166,8 +1170,10 @@ function hud(redF) { bioTags();
     $('kSp').classList.toggle('rdy', wpn.reload <= 0 && !keys.Space && (w === 3 ? wpn.decoys > 0 : w === 4 ? wpn.noise > 0 : w === 1 ? !!lc : w === 2 ? !!lc && !deep && !lc.sub : false)); }
   { const sv = scope.up > 0.97; $('scope').style.display = sv ? 'block' : 'none'; $('hud').classList.toggle('sv', sv);
     if (sv) { const pw = Math.round(26 / camera.fov), k = underCross(), tc = contacts[target] && !contacts[target].dead ? contacts[target] : null, mk = tc ? tc.marks : [];
-      $('scopeb').textContent = 'Periscope · ×' + Math.max(1, pw);
-      $('smk').innerHTML = k >= 0 ? '<b>Mark target</b>' + (contacts[k].id ? ' · ' + contacts[k].id : '') : '<span class="dim">Put the crosshair on a ship, then mark it</span>'; $('szm').textContent = 'Magnify · ×' + Math.max(1, pw) + ' · or scroll';
+      $('scopeb').textContent = 'Periscope · ×' + Math.max(1, pw); }
+    { const lv = sv ? [1, 3, 6] : [1, 2, 4], cur = sv ? Math.max(1, Math.round(26 / camera.fov)) : (view.mag || 1), zs = (sv ? 's' : 'c') + cur; if (view.zs !== zs) { view.zs = zs; $('zmv').innerHTML = lv.map(v => '<b' + (v === cur ? ' class="on"' : '') + '>×' + v + '</b>').join(''); $('camw').textContent = sv ? 'Scroll to fine zoom' : 'Scroll in or out'; } }
+    if (sv) { const pw = Math.round(26 / camera.fov), k = underCross(), tc = contacts[target] && !contacts[target].dead ? contacts[target] : null, mk = tc ? tc.marks : [];
+      $('smk').innerHTML = k >= 0 ? '<b>Mark target</b>' + (contacts[k].id ? ' · ' + contacts[k].id : '') : '<span class="dim">Put the crosshair on a ship, then mark it</span>';
       $('smarks').innerHTML = mk.length ? '<i>Mark</i><i>Bearing</i><i>Div</i><i>Range</i><i>Angle on bow</i>' + mk.map((m, i) => `<span>${i + 1}</span><span>${String(Math.round(m.brg) % 360).padStart(3, '0')}°</span><span>${m.div.toFixed(1)}</span><span>${(Math.round(m.rng / 100) * 100).toLocaleString('en-US')} yd</span><span>${Math.round(Math.abs(m.aob))}° ${m.aob < 0 ? 'port' : 'stbd'}</span>`).join('') : '';
       const last = mk[mk.length - 1], so = $('ssol'); so.classList.toggle('ok', mk.length >= 3); so.textContent = !mk.length ? '' : mk.length < 3 ? 'Solution · ' + mk.length + ' of 3 marks' : 'Solution · course ' + String(Math.round(last.crs) % 360).padStart(3, '0') + '° · ' + Math.round(last.spd) + ' kn · ready'; } }
   contacts.forEach((c, k) => { const el = $('tag' + k), p = c.tagAt ? toScreen(c.tagAt) : null;
@@ -1198,7 +1204,7 @@ function frame(dtReal) {
   rudderU.rotation.y = rudderL.rotation.y = own.rud * D2R; planeS.rotation.z = planeP.rotation.z = -own.planes * D2R; rotor.rotation.x += own.spd * 0.75 * dtReal;
   const wantEl = d < 8 ? 7 : d < 150 ? 2 : lerp(2, 18, sstep(150, 300, d)), wantTy = d < 8 ? 9 : lerp(12, -3, sstep(150, 300, d)), wantR = d < 8 ? 185 : lerp(195, 330, sstep(150, 300, d));
   const kS = 1 - Math.exp(-dtReal * 1.2); sm.el += (wantEl - sm.el) * kS; sm.ty += (wantTy - sm.ty) * kS; sm.R += (wantR - sm.R) * kS;
-  { const ax = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ay = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); const sc = sm.sv ? camera.fov / 36 : 1, k = 1 - Math.exp(-dtReal * (ax || ay ? 3.5 : 7)); view.vy = (view.vy || 0) + (ax * 60 * sc - (view.vy || 0)) * k; view.vp = (view.vp || 0) + (ay * 42 * sc - (view.vp || 0)) * k;
+  { const ax = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ay = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); const sc = camera.fov / 36, k = 1 - Math.exp(-dtReal * (ax || ay ? 3.5 : 7)); view.vy = (view.vy || 0) + (ax * 60 * sc - (view.vy || 0)) * k; view.vp = (view.vp || 0) + (ay * 42 * sc - (view.vp || 0)) * k;
     if (ax || ay) view.home = false; if (Math.abs(view.vy) > 0.02 || Math.abs(view.vp) > 0.02) { view.yaw += view.vy * dtReal; view.pitch = clamp(view.pitch + view.vp * dtReal, -80, 88); } }      // arrow keys swing the view too: it eases up to speed and glides to a stop, and moves more slowly the more the periscope is magnified
   if (drag) view.home = false; if (view.home) { const k = Math.exp(-dtReal * 3.2); view.yaw = angd(view.yaw, 0) * k; view.pitch *= k; view.zoom = Math.pow(view.zoom, k); if (Math.abs(view.yaw) < 0.15 && Math.abs(view.pitch) < 0.15 && Math.abs(view.zoom - 1) < 0.01) { view.yaw = 0; view.pitch = 0; view.zoom = 1; view.home = false; } }
   const az = (own.hdg + 180 + view.yaw) * D2R, el = clamp(sm.el + view.pitch, d > 110 ? 6 : -80, 89) * D2R, R = sm.R * view.zoom;
@@ -1214,7 +1220,7 @@ function frame(dtReal) {
   if (d > 26 && scope.want) { scope.want = false; say('Periscope lowered'); } scope.up += clamp((scope.want ? 1 : 0) - scope.up, -dtReal * 0.9, dtReal * 0.9); mast.scale.y = 0.01 + scope.up * Math.max(1, surfY + 3.4 - 10);
   const scopeView = scope.up > 0.97; if (scopeView !== !!sm.sv) { sm.sv = scopeView; view.yaw = 0; view.pitch = 0; view.zoom = 1; }
   if (scopeView) { const a2 = (own.hdg + view.yaw) * D2R, e2 = clamp(view.pitch, -12, 20) * D2R; camera.position.set(Math.sin(own.hdg * D2R) * 23.5, surfY + 3.4, -Math.cos(own.hdg * D2R) * 23.5);
-    camT.set(camera.position.x + Math.sin(a2) * Math.cos(e2) * 1000, camera.position.y - Math.sin(e2) * 1000, camera.position.z - Math.cos(a2) * Math.cos(e2) * 1000); camera.lookAt(camT); camera.fov = clamp(26 * view.zoom, 4, 40); } else camera.fov = 36;
+    camT.set(camera.position.x + Math.sin(a2) * Math.cos(e2) * 1000, camera.position.y - Math.sin(e2) * 1000, camera.position.z - Math.cos(a2) * Math.cos(e2) * 1000); camera.lookAt(camT); camera.fov = clamp(26 * view.zoom, 4, 40); view.fv = 36; } else { const f0 = view.fv || 36; view.fv = f0 + (36 / (view.mag || 1) - f0) * (1 - Math.exp(-dtReal * 7)); camera.fov = view.fv; }
   { const st = wallT - shake.t; if (st < 0.9) { const k = shake.a * (1 - st / 0.9) * (scopeView ? 0.6 : 3); camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; camera.position.z += (Math.random() - 0.5) * k; } }
   const above = d < 110 && camera.position.y > surfY;        // deeper than that, the whole view belongs to the dark water
   camera.near = R > 3000 ? 20 : 1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
