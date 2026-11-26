@@ -82,6 +82,10 @@ Contacts are numbered S1, S2, S3 in the order you find them and do not say what 
 
 The formation starts 14,000 to 16,000 yards away, with escorts 2,600 to 4,000 yards from its centre. Enemy sonar finds you inside about 800 yards. Depth charges are set for 100 ft or less. Lightweight torpedoes search shallow but follow you down once locked.
 
+## Tutorial
+
+The sixth card on the mission table (marked **T**, one step left of the first mission) is a guided run. Two unarmed hulks steam slowly nearby and never react. A prompt at the bottom of the screen walks through looking and zooming (hold **Z** in, **Left Shift** out), speed, course, depth, the clock, listening, labelling and cancelling a contact, the book, closing the range band, a torpedo attack, countermeasures, and a periscope attack with a Harpoon. Each step moves on when you have done it; **Enter** skips a step.
+
 ## After action report
 
 When a mission ends, won or lost, it is replayed in a clear 3D view of what really happened: no sonar, no solutions, only the vessels themselves.

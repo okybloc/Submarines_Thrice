@@ -82,7 +82,8 @@ canvas#c.drag{cursor:grabbing}
 @keyframes gain{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.15);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-22px) scale(1);opacity:0}}
 @keyframes fixr{0%{transform:scale(2.6);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:.9}}
 #obj{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}#obj b{color:var(--acc);font-weight:700}#bkbtn{pointer-events:auto;cursor:pointer;margin-top:0}#bkbtn:hover .key{background:var(--ink);color:#000;text-shadow:none}
-#cam{position:absolute;left:44px;top:190px;width:210px;box-sizing:border-box;border:1px solid var(--line);padding:9px 12px;display:flex;flex-direction:column;gap:7px}#camg{display:grid;grid-template-columns:46px 1fr;gap:5px 10px;white-space:nowrap;align-items:center;font-size:13px}#camg .in{display:flex;align-items:center;justify-content:flex-start;color:var(--ink)}#camg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#camg .key{width:22px;height:22px;font-size:11px}#camg .key.wide{width:46px}#zmv{font-family:var(--disp);font-weight:400;font-size:16px;line-height:1;color:var(--ink);margin-left:6px}#hud.sv #cam{top:130px}#hud.sv #scomp{top:318px;transform:none}
+#cam{position:absolute;left:44px;top:190px;width:210px;background:rgba(0,0,0,.5);z-index:3;box-sizing:border-box;border:1px solid var(--line);padding:9px 12px;display:flex;flex-direction:column;gap:7px}#camg{display:grid;grid-template-columns:46px 1fr;gap:5px 10px;white-space:nowrap;align-items:center;font-size:13px}#camg .in{display:flex;align-items:center;justify-content:flex-start;color:var(--ink)}#camg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#camg .key{width:22px;height:22px;font-size:11px}#camg .key.wide{width:46px}#zmv{font-family:var(--disp);font-weight:400;font-size:16px;line-height:1;color:var(--ink);margin-left:6px}#hud.sv #cam{top:130px}#hud.sv #scomp{top:318px;transform:none}
+#tut{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:600px;max-width:46vw;box-sizing:border-box;display:none;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px 20px;border:1px solid var(--acc);background:rgba(0,0,0,.66);font-size:15px;line-height:1.5}body.tut #tut{display:flex}body.aar #tut{display:none}#tut .row{display:flex;align-items:center;gap:10px;font-size:12px}#tut .row .key{height:20px;width:52px;font-size:10px}#tutt b{display:inline-block;min-width:22px;padding:0 5px;margin:0 1px;border:1px solid var(--acc);font-size:12px;line-height:20px;letter-spacing:.06em}
 #clkv{display:flex;gap:10px}#clkv b{font-family:var(--disp);font-weight:400;font-size:19px;line-height:1;color:var(--line)}#clkv b.on{color:var(--ink)}#legw .row{width:190px}#legw #leg{margin-top:6px}
 #dep .row,#brand .row,#legw .row{display:flex;align-items:center;gap:12px;font-size:14px}#brand .row{margin-top:8px}
 #wpn{position:absolute;right:44px;bottom:44px;display:flex;flex-direction:column;align-items:flex-end;gap:9px}
@@ -173,6 +174,7 @@ canvas#c.drag{cursor:grabbing}
   <div id="legw"><div class="cap">Controls</div><div class="row"><div class="key" id="kT">T</div><span class="dim">Clock</span><span id="clkv"><b>×1</b><b>×2</b><b>×6</b></span></div><div class="row"><div class="key" id="kX">X</div><span class="dim">Cancel contact</span></div><div id="leg" data-s="0"></div></div>
   <div id="cam"><div class="cap">Camera</div><div id="camg"></div></div>
   <div id="alert"></div>
+  <div id="tut"><div class="cap" id="tutc"></div><div id="tutt"></div><div class="row"><div class="key wide">Enter</div><span class="dim">Skip this step</span></div></div>
   <div id="thr">
     <div class="row"><div class="key" id="kW">W</div><span class="dim">More steam</span></div>
     <div id="bells"></div>
@@ -278,7 +280,7 @@ const NAME = { torp: 'Torpedo', harp: 'Harpoon', foe: 'Enemy torpedo' };
 const warships = () => contacts.filter(c => !c.off && !c.dead && c.kind !== 'transport');
 const brgTo = (x0, y0, x1, y1) => norm360(Math.atan2(x1 - x0, y1 - y0) / D2R);
 // a datum: where the enemy thinks you are. q is how good it is (1 = they pinged you)
-function setDatum(x, y, q, err) { if (!warships().length && !helo.on) { game.alarm = true; return; } const e = err || 0, a = rnd() * 6.283;
+function setDatum(x, y, q, err) { if (game.tut) return; if (!warships().length && !helo.on) { game.alarm = true; return; } const e = err || 0, a = rnd() * 6.283;
   if (game.datum && realT - game.datum.t < 6 && game.datum.q > q) return; let hunter = -1, best = 1e9; contacts.forEach((c, k) => { if (!c.off && !c.dead && c.kind === 'destroyer') { const r = Math.hypot(c.x - x, c.y - y); if (r < best) { best = r; hunter = k; } } });
   if (!game.alarm) say(q >= 1 ? 'Pinged · they have you' : 'They know a submarine is here'); game.alarm = true; game.datum = { x: x + Math.cos(a) * e, y: y + Math.sin(a) * e, t: realT, q, hunter, shot: false, dc: false }; }
 function hurt(d, why) { if (game.state !== 'play') return; if (rec) rec.ev.push({ i: rec.t.length, x: own.x, y: own.y, d: own.depth, own: true }); game.hull = Math.max(0, game.hull - d); shake.t = wallT; shake.a = 2; if (game.hull <= 0) { game.state = 'lost'; game.why = why; game.winT = realT; } else say(why + ' · hull ' + Math.round(game.hull) + '%'); }
@@ -351,7 +353,7 @@ function think(c, dt) { const a = c.ai, T = contacts[0], k = contacts.indexOf(c)
   if (c.kind === 'transport') { if (a.next === undefined) { a.next = realT + 30 + rnd() * 25; a.leg = rnd() < 0.5 ? 1 : -1; }
     if (game.alarm && !a.ran) { a.ran = true; a.base = brgTo(dm ? dm.x : own.x, dm ? dm.y : own.y, c.x, c.y); turnTo(c, a.base); }                                             // once the alarm is up it turns its stern to you and runs
     if (realT > a.next) { a.leg = -a.leg; a.next = realT + 35 + rnd() * 25; turnTo(c, a.base + a.leg * 24); }
-    const want = c.hp < 2 ? 5 : game.alarm ? 14 : 12; c.spd += clamp(want - c.spd, -dt, dt); return; }
+    const want = game.tut || c.hp < 2 ? 5 : game.alarm ? 14 : 12; c.spd += clamp(want - c.spd, -dt, dt); return; }
   if (a.t < 2.5) return; a.t = 0; const base = T.ai.base === undefined ? T.crs : T.ai.base, st = STATION[k], hb = base * D2R;
   const sx = T.x + Math.sin(hb) * st[0] + Math.cos(hb) * st[1], sy = T.y + Math.cos(hb) * st[0] - Math.sin(hb) * st[1], rOwn = Math.hypot(own.x - c.x, own.y - c.y);
   if (c.kind === 'destroyer') { const hunt = fresh && (dm.hunter === k || dm.q >= 1 && Math.hypot(dm.x - c.x, dm.y - c.y) < 4000); let gx = sx, gy = sy;
@@ -389,29 +391,64 @@ function stepGame(dt) { if (game.state !== 'play') return;
         if (helo.t > 7) { helo.dips++; if (helo.dips >= 4 || !fresh) helo.state = 'home'; else { const hd = host.crs + (helo.dips % 2 ? 35 : -35), cx = fresh ? dm.x : helo.x, cy = fresh ? dm.y : helo.y; helo.tx = cx + Math.sin(hd * D2R) * 800; helo.ty = cy + Math.cos(hd * D2R) * 800; helo.state = 'fly'; } } }   // the next dip is ahead of where the ship is searching
       else { helo.alt += clamp(150 - helo.alt, -80 * dt, 80 * dt); const st = Math.min(dg, 85 * KN * dt * SIMMIN); if (dg > 1) { helo.hdg = brgTo(helo.x, helo.y, tx, ty); helo.x += (tx - helo.x) / dg * st; helo.y += (ty - helo.y) / dg * st; }
         if (dg < 30) { if (home) { helo.state = 'deck'; helo.rest = realT + 14; } else { helo.state = 'dip'; helo.t = 0; helo.np = 0; helo.dropped = false; } } } } }
-  if (contacts[game.tgt].dead && !game.winT) game.winT = realT; if (game.winT && game.state === 'play' && realT - game.winT > 3) game.state = 'won'; }
+  if ((game.tut ? game.tutDone : contacts[game.tgt].dead) && !game.winT) game.winT = realT; if (game.winT && game.state === 'play' && realT - game.winT > 3) game.state = 'won'; }
 // each scenario: name, briefing, which hulls are at sea, whether the Helix flies, and which hull you are ordered to sink ('dd' picks one of the destroyers present)
 const LEVELS = [
   ['Lone transport', 'A troop transport, unescorted. Find it by sound, work out its range, and sink it.', [0], false, 0],
   ['Escorted transport', 'The transport with two destroyers in company. Contacts are only numbers until you know them: tell the transport from its escorts by its screw, and sink the transport.', [0, 1, 2], false, 0],
   ['Submarine duel', 'No surface ships. One attack submarine, deep and very quiet, hunting you while you hunt it. Whales, dolphins and shrimp will look just like it on the sonar: listen to every contact before you trust it.', [4], false, 4],
   ['Battle group', 'Three destroyers and no transport. One is the flagship, and your orders name it by its machinery. Listen to each contact, find it in the order of battle book, and sink that one.', [1, 2, 3], false, 'dd'],
-  ['Full convoy', 'The transport, two destroyers and a Helix helicopter. Sink the transport.', [0, 1, 2], true, 0]];
+  ['Full convoy', 'The transport, two destroyers and a Helix helicopter. Sink the transport.', [0, 1, 2], true, 0],
+  ['Tutorial', 'Two unarmed hulks that never fight back. Every control and both attacks, one step at a time.', [0, 1], false, 0, true]];
 const OBJ = ['Troop transport', 'Destroyer, turbine', 'Destroyer, geared diesel', 'Destroyer, twin screw', 'Attack submarine'];
-function loadLevel(n) { n = clamp(n, 1, LEVELS.length); const L = LEVELS[n - 1], tb = 40 + rnd() * 30, tr = L[2].length === 1 && L[2][0] === 4 ? 3600 + rnd() * 1300 : 14000 + rnd() * 2000, tc = norm360(tb + 180 + (rnd() < 0.5 ? -1 : 1) * (28 + rnd() * 14));
+const tut = { i: 0, k: {}, b: {}, h: 0, ok: 0, m: 0, t0: 0, shown: -1 };
+function tutBase() { tut.k = {}; tut.h = 0; tut.ok = 0; tut.m = 0; tut.t0 = wallT; tut.b = { yaw: view.yaw, mz: (view.mag || 1) / view.zoom }; }
+function tutReset() { tut.i = 0; tut.shown = -1; tutBase(); }
+const tutLive = () => contacts.filter(c => !c.off && !c.dead), tutSunk = () => contacts.filter(c => !c.off && c.dead).length, tutRun = ty => torps.some(t => !t.done && t.type === ty);
+const TUT = [
+  ['Look around. Drag with the mouse, or use the <b>Arrow</b> keys.', () => Math.abs(view.yaw - tut.b.yaw) > 25],
+  ['Zoom. Hold <b>Z</b> to zoom in and <b>Left Shift</b> to zoom out. The scroll wheel does the same.', () => Math.abs(Math.log((view.mag || 1) / view.zoom / tut.b.mz)) > 0.4],
+  ['Press <b>C</b> to bring the camera back to centre.', () => tut.k.KeyC && Math.abs(view.yaw) < 1],
+  ['Speed. <b>W</b> is more steam, <b>S</b> is less. Your sonar goes deaf above Half, so come down to Slow.', () => own.bell === 3],
+  ['Course. Tap <b>D</b> to order 1° to starboard, or hold it and the order winds on faster. <b>A</b> goes to port. Order a turn of 30° or more.', () => Math.abs(own.turn) >= 30],
+  ['Depth. Hold <b>F</b> to order about 150 ft. <b>R</b> comes shallower. The big number is your order; the small tick is where the boat is now.', () => own.ordD >= 100],
+  ['The clock. <b>T</b> steps through ×1, ×2 and ×6. Use it to pass the time while the boat dives.', () => tut.k.KeyT && own.depth > 60],
+  ['Sonar. Traces appear on the ring around the boat. Point at one and hold there to listen to its screw.', () => tut.h > 1.2],
+  ['Click the trace to label it a contact. It gets a number and the tracker follows it.', () => contacts.some(c => c.des && !c.off && !c.dead)],
+  ['Point at the contact and press <b>X</b> to cancel its label. Then click the trace to label it again.', () => tut.k.KeyX && contacts.some(c => c.des && !c.off && !c.dead)],
+  ['Press <b>B</b> for the order of battle book, where you match the screw you heard to a ship. Press <b>B</b> again to close it.', () => tut.k.KeyB >= 2 && !bookOpen],
+  ['Range. A new contact is only a bearing. Turn 60° or more off its bearing and hold the new course: as the bearing sweeps, the range band closes in. Carry on until it reads ±25% or better.', () => contacts.some(c => c.des && !c.off && !c.dead && Math.exp(rsdOf(c)) - 1 <= 0.25)],
+  ['Click the contact to select its solution, and wait for the upload bar at the lower right.', () => tutRun('torp') || tutSunk() > 0 || target >= 0 && wpn.up && wpn.up.k === target && wallT - wpn.up.t0 >= wpn.up.dur],
+  ['Press <b>1</b> to load a torpedo with that solution.', () => tutRun('torp') || tutSunk() > 0 ? true : target < 0 ? 12 : wpn.sel === 1 && wpn.ld === target],
+  ['Press <b>Space</b> to fire. The torpedo keeps following your solution as it improves.', () => tutRun('torp') || tutSunk() > 0],
+  ['Torpedo running. Speed the clock with <b>T</b> and watch it home.', () => { if (tutSunk() > 0) return true; tut.m = tutRun('torp') ? 0 : tut.m + 1; return tut.m > 240 ? 12 : false; }],
+  ['Countermeasures. Press <b>3</b> then <b>Space</b> to drop a decoy, and <b>4</b> then <b>Space</b> for a noisemaker. In action they pull enemy torpedoes off you.', () => wpn.decoys < 4 && wpn.noise < 4],
+  ['Periscope attack. Hold <b>R</b> to order 25 ft, then press <b>Q</b> to raise the periscope.', () => !tutLive().length ? TUT.length - 1 : !!sm.sv],
+  ['Train the periscope with the mouse or the <b>Arrow</b> keys until the crosshair is on the other ship. <b>Z</b> and <b>Left Shift</b> magnify.', () => !tutLive().length ? TUT.length - 1 : sm.sv && underCross() >= 0],
+  ['Press <b>M</b> to mark it. Take three marks a few seconds apart and the attack computer works out its course, speed and range.', () => !tutLive().length ? TUT.length - 1 : tutLive().some(c => c.marks && c.marks.length >= 3)],
+  ['Press <b>2</b> to load a Harpoon.', () => !tutLive().length ? TUT.length - 1 : tutRun('harp') || wpn.sel === 2 && wpn.ld >= 0 && !wpn.ldg],
+  ['Press <b>Space</b> to fire, then keep the crosshair on the target: the missile rides the periscope beam.', () => { if (!tutLive().length) return true; if (tutRun('harp')) { tut.f = true; tut.m = 0; } else if (tut.f) tut.m++; return tut.m > 240 ? (tut.f = false, 20) : false; }],
+  ['Tutorial complete. <b>N</b> mutes the sound, <b>H</b> changes the icon legend, and <b>Esc</b> returns to mission select. A replay of the run follows.', () => wallT - tut.t0 > 7]];
+function tutStep(dt) { if (!game.tut || game.tutDone) return; const S = TUT[tut.i];
+  if (tut.shown !== tut.i) { tut.shown = tut.i; $('tutc').textContent = 'Tutorial · ' + (tut.i + 1) + ' of ' + TUT.length; $('tutt').innerHTML = S[0]; }
+  if (hover >= 0) tut.h += dt; const r = S[1]();
+  if (typeof r === 'number') { tut.i = r; tutBase(); return; }
+  if (r) { tut.ok += dt; if (tut.ok > 0.5) { if (tut.i >= TUT.length - 1) game.tutDone = true; else { tut.i++; tutBase(); } } } else tut.ok = 0; }
+window.addEventListener('keydown', e => { if (!game.tut || game.state !== 'play' || e.repeat) return; tut.k[e.code] = (tut.k[e.code] || 0) + 1; if (e.code === 'Enter' && tut.i < TUT.length - 1) { tut.i++; tutBase(); } });
+function loadLevel(n) { n = clamp(n, 1, LEVELS.length); const L = LEVELS[n - 1], tb = 40 + rnd() * 30, tr = L[5] ? 5200 : L[2].length === 1 && L[2][0] === 4 ? 3600 + rnd() * 1300 : 14000 + rnd() * 2000, tc = norm360(tb + (L[5] ? 100 : 180 + (rnd() < 0.5 ? -1 : 1) * (28 + rnd() * 14)));
   Object.assign(own, { x: 0, y: 0, hdg: 72, spd: 12, bell: 2, depth: 0, rudder: 0, rud: 0, plane: 0, planes: 0, pitch: 0, rate: 0, steady: 9, ordD: 0, turn: 0 });
   const tx = Math.sin(tb * D2R) * tr, ty = Math.cos(tb * D2R) * tr;
   contacts.forEach((c, k) => { if (c.wreck) scene.remove(c.wreck.g); const hb = tc * D2R, st = STATION[k], x = tx + Math.sin(hb) * st[0] + Math.cos(hb) * st[1], y = ty + Math.cos(hb) * st[0] - Math.sin(hb) * st[1];
-    Object.assign(c, mkContact('', LOUD[k], 0, 0, tc, 12), { x, y, kind: KIND[k], off: !L[2].includes(k), hp: k === 0 ? 2 : 1, ai: k === 0 ? { base: tc } : {}, sub: k === 4, depth: k === 4 ? 300 : 0, wreck: null, fx: false, implodeAt: 0, boom: false });
+    Object.assign(c, mkContact('', LOUD[k], 0, 0, tc, L[5] ? 5 : 12), { x, y, kind: KIND[k], off: !L[2].includes(k), hp: k === 0 && !L[5] ? 2 : 1, ai: k === 0 ? { base: tc } : {}, sub: k === 4, depth: k === 4 ? 300 : 0, wreck: null, fx: false, implodeAt: 0, boom: false });
     c.range = Math.hypot(x, y); c.brg = c.meas = c.estBrg = c.lastHeard = norm360(Math.atan2(x, y) / D2R); });
   bios.forEach((b, i) => { const pick = rnd(), kind = pick < 0.44 ? 'shrimp' : pick < 0.86 ? 'croaker' : pick < 0.93 ? 'whale' : 'dolphin', a = norm360(tb + 35 + rnd() * 290), r = 2500 + rnd() * 6500, h = rnd() * 6.283, sp = kind === 'shrimp' || kind === 'croaker' ? 0 : (2 + rnd() * 3) * KN;
-    Object.assign(b, { on: i < (L[2].length === 1 || L[2].length > 2 ? 3 : 2), kind, x: Math.sin(a * D2R) * r, y: Math.cos(a * D2R) * r, vx: Math.sin(h) * sp, vy: Math.cos(h) * sp, level: 0.42 + rnd() * 0.3, des: false, sig: 0, heard: false, heardT: 0, id: '', known: false, knownT: 0, hov: 0, ph: rnd() * 20, tagP: null }); if (b.hb) b.hb.fill(NaN); });
+    Object.assign(b, { on: !L[5] && i < (L[2].length === 1 || L[2].length > 2 ? 3 : 2), kind, x: Math.sin(a * D2R) * r, y: Math.cos(a * D2R) * r, vx: Math.sin(h) * sp, vy: Math.cos(h) * sp, level: 0.42 + rnd() * 0.3, des: false, sig: 0, heard: false, heardT: 0, id: '', known: false, knownT: 0, hov: 0, ph: rnd() * 20, tagP: null }); if (b.hb) b.hb.fill(NaN); });
   torps.length = cms.length = blasts.length = pings.length = charges.length = fades.length = 0; target = -1;
   Object.assign(wpn, { ld: -1, up: null, ldg: null, sel: 0, reload: 0, torps: 8, harps: 4, decoys: 4, noise: 4 }); scope.want = false; scope.up = 0;
-  Object.assign(game, { level: n, state: 'play', hull: 100, datum: null, alarm: false, winT: 0, why: '', expo: 0, loudT: 0, nid: 0, bioFake: L[2].length === 1 && L[2][0] === 4, guide: !L[2].includes(0), tgt: L[4] === 'dd' ? L[2][Math.floor(rnd() * L[2].length)] : L[4] });
+  tutReset(); Object.assign(game, { tut: !!L[5], tutDone: false, level: n, state: 'play', hull: 100, datum: null, alarm: false, winT: 0, why: '', expo: 0, loudT: 0, nid: 0, bioFake: L[2].length === 1 && L[2][0] === 4, guide: !L[2].includes(0), tgt: L[4] === 'dd' ? L[2][Math.floor(rnd() * L[2].length)] : L[4] });
   Object.assign(helo, { on: L[3], state: 'deck', host: 1, t: 0, dips: 0, alt: 0, rest: 0, hdg: 0 });
   [...ghosts, ...bioStreams].forEach(g => { g.pool.born.fill(-1e5); g.pool.geo.attributes.born.needsUpdate = true; }); sonar.data.fill(0); for (const arr of [sonar.trk, sonar.pred, sonar.hb]) for (const a of arr) a.fill(NaN); view.yaw = 0; view.pitch = 0; view.zoom = 1; view.mag = 1;
-  clk = 1; recReset(); document.body.classList.remove('aar'); say('Level ' + n + ' · ' + L[0]); }
+  clk = 1; recReset(); document.body.classList.remove('aar'); document.body.classList.toggle('tut', !!L[5]); say(L[5] ? 'Tutorial · the targets are unarmed' : 'Level ' + n + ' · ' + L[0]); }
 
 function stepSim(dt) {
   realT += dt; const dm = dt * SIMMIN; simT += dm; stepCM(dt);
@@ -880,7 +917,7 @@ function ffOK() { const dm = game.datum, hunted = dm && realT - dm.t < HUNT_T, l
 const setKey = (code, on) => { keys[code] = on; const m = { KeyW: 'kW', KeyS: 'kS', KeyA: 'kA', KeyD: 'kD', KeyR: 'kR', KeyF: 'kF', KeyT: 'kT', KeyC: 'kC', KeyM: 'kM', KeyZ: 'kZ', ShiftLeft: 'kSh', KeyX: 'kX', Space: 'kSp' }[code]; if (m) $(m).classList.toggle('on', on); };
 window.addEventListener('keydown', e => { if (e.repeat) return;
   if (game.state === 'aar' || game.state === 'won' || game.state === 'lost') { if (game.state === 'aar') { if (e.code === 'Space') { e.preventDefault(); aarPlay(); } else if (e.code === 'Escape' || e.code === 'Enter') aarExit(); } return; }
-  if (game.state !== 'play') { if (/^Digit[1-5]$/.test(e.code)) { carGo(+e.code[5] - 1); startMission(+e.code[5]); } else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startMission(carSel() + 1); } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); car.to = Math.round(car.to) + (e.code === 'ArrowRight' ? 1 : -1); } return; }
+  if (game.state !== 'play') { if (/^Digit[1-6]$/.test(e.code)) { carGo(+e.code[5] - 1); startMission(+e.code[5]); } else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startMission(carSel() + 1); } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); car.to = Math.round(car.to) + (e.code === 'ArrowRight' ? 1 : -1); } return; }
   if (e.code === 'KeyB') { toggleBook(); return; }
   if (e.code === 'Escape') { if (bookOpen) toggleBook(false); else if (!introOn) game.state = 'menu'; return; }
   if (['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyF', 'KeyT', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); setKey(e.code, true);
@@ -1092,7 +1129,7 @@ $('mdots').innerHTML = LEVELS.map((L, i) => `<button data-i="${i}" aria-label="$
 $('mprev').addEventListener('click', () => { car.to = Math.round(car.to) - 1; }); $('mnext').addEventListener('click', () => { car.to = Math.round(car.to) + 1; });
 function startMission(n) { if (introOn) return; introOn = true; introCam = performance.now(); audio.start(); loadLevel(n); $('hud').classList.add('hid'); $('menu').classList.add('fade');      // the game is already running underneath: the title simply dissolves into it, and the instruments come up after
   setTimeout(() => $('hud').classList.remove('hid'), 1700); setTimeout(() => { introOn = false; $('menu').classList.remove('fade'); }, 3100); }
-$('lvs').innerHTML = LEVELS.map((L, i) => `<button class="lv" data-n="${i + 1}">${formSvg(L)}<span class="cap2"><span class="n">${i + 1}</span><span class="t">${L[0]}</span></span></button>`).join('');
+$('lvs').innerHTML = LEVELS.map((L, i) => `<button class="lv" data-n="${i + 1}">${formSvg(L)}<span class="cap2"><span class="n">${L[5] ? "T" : i + 1}</span><span class="t">${L[0]}</span></span></button>`).join('');
 { const lv = $('lvs'); lv.addEventListener('pointerdown', e => { car.drag = { x: e.clientX, m: 0, to: car.to, b: e.target.closest('.lv') }; lv.setPointerCapture(e.pointerId); });
   lv.addEventListener('pointermove', e => { if (!car.drag) return; const dx = e.clientX - car.drag.x; car.drag.m = Math.max(car.drag.m, Math.abs(dx)); car.to = car.drag.to - dx / 280; });
   const up = () => { const dg = car.drag; if (!dg) return; car.drag = null; if (dg.m >= 6) { car.to = Math.round(car.to); return; } car.to = dg.to; if (dg.b) { const i = +dg.b.dataset.n - 1; if (i === carSel()) startMission(i + 1); else carGo(i); } };      // drag to spin the table; click a mission at the side to bring it round, the one in front to begin
@@ -1131,11 +1168,11 @@ $('bkl').addEventListener('click', e => { const bt = e.target.closest('button');
   if (bt.dataset.a === 'ping') { audio.sonar(0.72, 0, b.ping, 9999); return; }
   const stop = audio.demo && audio.demo.k === b.k && wallT < audio.demo.until; document.querySelectorAll('.bk button.on').forEach(x => x.classList.remove('on')); audio.demo = stop ? null : { k: b.k, until: wallT + 8, el: bt }; if (!stop) bt.classList.add('on'); });
 function menu() { const st = game.state; $('menu').style.display = (st === 'play' && !introOn) || st === 'aar' || st === 'won' || st === 'lost' ? 'none' : 'flex'; if (st === 'menu') carStep(); if (st === menuState) return; menuState = st; if (st === 'play') return;
-  $('mres').textContent = st === 'won' ? 'Level ' + game.level + ' complete' : st === 'lost' ? 'Boat lost · ' + game.why : '';
+  $('mres').textContent = st === 'won' ? (game.tut ? 'Tutorial' : 'Level ' + game.level) + ' complete' : st === 'lost' ? 'Boat lost · ' + game.why : '';
   $('mtitle').textContent = st === 'won' ? 'Target sunk' : st === 'lost' ? 'Sunk' : 'Submarines Thrice';
-  $('msub').textContent = st === 'won' ? (game.level < LEVELS.length ? 'Press Enter for the next level, or pick one.' : 'That was the hardest one. Pick any level to play again.') : st === 'lost' ? 'Press Enter to try the level again, or pick another.' : 'Select a mission';
+  $('msub').textContent = st === 'won' ? (game.level !== LEVELS.length - 1 ? 'Press Enter for the next level, or pick one.' : 'That was the hardest one. Pick any level to play again.') : st === 'lost' ? 'Press Enter to try the level again, or pick another.' : 'Select a mission';
   $('mtip').textContent = 'You give orders and the boat follows: A and D set a course, R and F set a depth (tap to nudge, hold to run the order on), W and S the engine. T steps the clock between ×1, ×2 and ×6 real speed; ×6 only holds while nothing is near. Drag or use the arrow keys to look around; the view stays where you leave it until C swings it home. B opens the order of battle book: every hull, its ranges, and what its screws sound like. A ship can only ping you inside about ' + PING_R + ' yards: stay out of the wave, and listen for its screws and its pings growing as it closes. Depth charges are set for 100 feet or less. Their small torpedoes search shallow too, but one that has locked on will follow you down. Esc returns here.';
-  carGo((st === 'won' ? Math.min(LEVELS.length, game.level + 1) : game.level) - 1); }
+  carGo((st === 'won' ? (game.level >= LEVELS.length ? 1 : Math.min(LEVELS.length - 1, game.level + 1)) : game.level) - 1); }
 const bioV = new THREE.Vector3();
 function bioTags() { bios.forEach((q, i) => { const el = $('btag' + i), live = q.on && q.des && own.depth > 60 && !sm.sv; q.tagP = null;
     if (!live) { el.style.display = 'none'; return; } const R = (RMIN + RMAX) / 2 * 0.9144, p = toScreen(bioV.set(Math.sin(q.brg * D2R) * R, own.depth * 0.5 + 1.7, -Math.cos(q.brg * D2R) * R)); if (!p) { el.style.display = 'none'; return; }
@@ -1148,7 +1185,7 @@ function hud(redF) { bioTags();
   $('dft').textContent = Math.round(own.depth); $('oft').textContent = own.ordD; const mt = own.ordD / 600 * 240; $('dmark').style.top = (own.depth / 600 * 240) + 'px'; $('dord').style.top = mt + 'px'; $('depcap').textContent = Math.abs(own.ordD - own.depth) > 2 ? 'Ordered depth · now ' + Math.round(own.depth) + ' ft' : 'Ordered depth · holding'; scaleT.forEach(([el, y]) => { el.style.visibility = Math.abs(y - mt) < 22 ? 'hidden' : 'visible'; });
   $('coach').textContent = coach(); menu();
   { const dm = game.datum, age = dm ? realT - dm.t : 999, det = age < HUNT_T ? (dm.q >= 1 && age < 25 ? 'Located' : 'Hunted') : game.alarm ? 'Alerted' : 'Undetected';
-    $('stat').innerHTML = 'Level ' + game.level + ' · Hull <b>' + Math.round(game.hull) + '%</b> · <span class="' + (det === 'Undetected' ? '' : 'hot') + '">' + det + '</span>'; $('obj').innerHTML = 'Sink · <b>' + OBJ[game.tgt] + '</b>'; [...$('clkv').children].forEach((b, i) => b.classList.toggle('on', i === clk)); $('c1').textContent = wpn.torps; $('c2').textContent = wpn.harps; $('c3').textContent = wpn.decoys; $('c4').textContent = wpn.noise; }
+    $('stat').innerHTML = (game.tut ? 'Tutorial' : 'Level ' + game.level) + ' · Hull <b>' + Math.round(game.hull) + '%</b> · <span class="' + (det === 'Undetected' ? '' : 'hot') + '">' + det + '</span>'; $('obj').innerHTML = game.tut ? 'Practice · <b>unarmed hulks</b>' : 'Sink · <b>' + OBJ[game.tgt] + '</b>'; [...$('clkv').children].forEach((b, i) => b.classList.toggle('on', i === clk)); $('c1').textContent = wpn.torps; $('c2').textContent = wpn.harps; $('c3').textContent = wpn.decoys; $('c4').textContent = wpn.noise; }
   { const a = $('alert'), on = wallT - alertMsg.t < 4.5; a.style.display = on ? 'flex' : 'none'; if (on) { a.textContent = alertMsg.txt; a.style.opacity = clamp((4.5 - (wallT - alertMsg.t)) * 2, 0, 1); } }
   { const c = contacts[target]; for (let i = 1; i <= 4; i++) $('w' + i).classList.toggle('sel', wpn.sel === i); $('kQ').classList.toggle('on', scope.want);
     const foeT = torps.find(t => !t.done && t.type === 'foe'), mine = torps.find(t => !t.done && t.type !== 'foe'), w = wpn.sel, deep = own.depth > SCOPE_D, lc = contacts[wpn.ld] && !contacts[wpn.ld].dead ? contacts[wpn.ld] : null;
@@ -1190,7 +1227,7 @@ function frame(dtReal) {
   wallT += dtReal;
   if (game.state === 'won' || game.state === 'lost') { if (!aar.pend) aar.pend = wallT + (game.state === 'lost' ? 2.6 : 0.4); else if (wallT > aar.pend) { aar.pend = 0; startAAR(game.state); } }      // a moment to see how it ended, then the replay
   if (game.state === 'aar') { aarFrame(dtReal); return; }
-  if (game.state === 'play') { helmKeys(dtReal);
+  if (game.state === 'play') { helmKeys(dtReal); tutStep(dtReal);
     if (wpn.up && !wpn.up.said && wpn.up.k === target && wallT - wpn.up.t0 >= wpn.up.dur) { wpn.up.said = true; if (contacts[target] && !wpn.sel) say(contacts[target].id + ' solution ready · press 1 to load'); }
     if (wpn.ldg && wallT - wpn.ldg.t0 >= wpn.ldg.dur) { const k = wpn.ldg.k; wpn.ldg = null; if (contacts[k] && !contacts[k].dead) { wpn.ld = k; say((wpn.sel === 2 ? 'Harpoon' : 'Torpedo') + ' ready · ' + contacts[k].id + ' · Space fires'); } }
     if (CLOCKS[clk] === 6 && !ffOK()) { clk = 1; say('Clock back to ×2 · ' + ffWhy); } ffOn = CLOCKS[clk] === 6;
@@ -1318,7 +1355,7 @@ const aar = { pend: 0, i: 0, n: 0, playing: false, rate: 10, scene: null, cam: n
 function startAAR(result) { aar.result = result; aar.i = 0; aar.playing = true; aar.n = rec.t.length; game.state = 'aar'; document.body.classList.add('aar'); hover = -1; hoverBio = -1; view.yaw = 28; view.pitch = 32; view.zoom = 1; view.home = false; aarBuild();
   $('aarres').textContent = result === 'won' ? 'Target sunk' : 'Boat lost · ' + game.why; aar.rate = Math.max(6, aar.n / 32); }
 function aarPlay() { if (aar.i >= aar.n - 1) aar.i = 0; aar.playing = !aar.playing || aar.i === 0; }
-function aarExit() { document.body.classList.remove('aar'); if (aar.result === 'won') game.level = Math.min(LEVELS.length, game.level + 1); game.state = 'menu'; }
+function aarExit() { document.body.classList.remove('aar'); if (aar.result === 'won') game.level = (game.level >= LEVELS.length ? 1 : Math.min(LEVELS.length - 1, game.level + 1)); game.state = 'menu'; }
 $('aarplay').addEventListener('click', aarPlay); $('aarsel').addEventListener('click', aarExit); $('aarscrub').addEventListener('input', e => { aar.playing = false; aar.i = +e.target.value / 1000 * Math.max(0, aar.n - 1); });
 function aarBuild() { if (!aar.scene) { aar.scene = new THREE.Scene(); aar.scene.background = new THREE.Color(0x04080c); aar.cam = new THREE.PerspectiveCamera(38, 1, 20, 600000); aar.scene.add(new THREE.AmbientLight(0xffffff, 1.6)); const dl = new THREE.DirectionalLight(0xffe2b8, 2.4); dl.position.set(0.4, 1, 0.3); aar.scene.add(dl); }
   if (aar.grp) { aar.grp.traverse(o => { if (o.geometry && o.userData.own) o.geometry.dispose(); }); aar.scene.remove(aar.grp); } const G = aar.grp = new THREE.Group(); aar.scene.add(G); aar.tracks = []; aar.ves = [];
@@ -1350,7 +1387,7 @@ function aarFrame(dt) { if (aar.playing) { aar.i = Math.min(aar.n - 1, aar.i + d
 let last = performance.now();
 function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
 // test hooks: fast-forward the simulation without drawing
-window.__demo = { aar, get rec() { return rec; }, startAAR, aarExit, car, startMission, bioStreams, bios, set hoverBio(v) { hoverBio = v; }, get hoverBio() { return hoverBio; }, markTarget, underCross, ships, get sv() { return !!sm.sv; }, ghosts, rsdOf, bandOf, stepSim, toggleBook, helmOrder, ffOK, get ffOn() { return ffOn; }, get clock() { return CLOCKS[clk]; }, get wallT() { return wallT; }, frame, game, helo, pings, charges, loadLevel, setDatum, launchFoe, hurt, cms, blasts, torps, wpn, scope, fire, get target() { return target; }, set target(v) { target = v; wpn.up = v >= 0 ? { k: v, t0: -99, dur: 2.2 } : null; }, own, contacts, sonar, view, fades, audio, fadeMarks, zMarks, camera, THREE, scene, get rt() { return realT; }, marks() { return [...zMarks, ...fadeMarks].filter(g => g.visible).map(g => { const v = g.position.clone().project(camera); let n = 0, vis = 0; g.traverse(o => { if (o.isMesh) { n++; let p = o, ok = true; while (p) { ok = ok && p.visible; p = p.parent; } if (ok) vis++; } }); return [Math.round(g.position.x), Math.round(g.position.y), Math.round(g.position.z), +v.x.toFixed(2), +v.y.toFixed(2), n, vis, g.parent === scene]; }); }, set zs(v) { zigStyle = v; }, set fs(v) { fadeStyle = v; }, mouse, get hover() { return hover; }, key: setKey, ff(sec) { for (let t = 0; t < sec; t += 1 / 30) { stepSim(1 / 30); } }, draw() { frame(0.016); } };
+window.__demo = { tut, TUT, aar, get rec() { return rec; }, startAAR, aarExit, car, startMission, bioStreams, bios, set hoverBio(v) { hoverBio = v; }, get hoverBio() { return hoverBio; }, markTarget, underCross, ships, get sv() { return !!sm.sv; }, ghosts, rsdOf, bandOf, stepSim, toggleBook, helmOrder, ffOK, get ffOn() { return ffOn; }, get clock() { return CLOCKS[clk]; }, get wallT() { return wallT; }, frame, game, helo, pings, charges, loadLevel, setDatum, launchFoe, hurt, cms, blasts, torps, wpn, scope, fire, get target() { return target; }, set target(v) { target = v; wpn.up = v >= 0 ? { k: v, t0: -99, dur: 2.2 } : null; }, own, contacts, sonar, view, fades, audio, fadeMarks, zMarks, camera, THREE, scene, get rt() { return realT; }, marks() { return [...zMarks, ...fadeMarks].filter(g => g.visible).map(g => { const v = g.position.clone().project(camera); let n = 0, vis = 0; g.traverse(o => { if (o.isMesh) { n++; let p = o, ok = true; while (p) { ok = ok && p.visible; p = p.parent; } if (ok) vis++; } }); return [Math.round(g.position.x), Math.round(g.position.y), Math.round(g.position.z), +v.x.toFixed(2), +v.y.toFixed(2), n, vis, g.parent === scene]; }); }, set zs(v) { zigStyle = v; }, set fs(v) { fadeStyle = v; }, mouse, get hover() { return hover; }, key: setKey, ff(sec) { for (let t = 0; t < sec; t += 1 / 30) { stepSim(1 / 30); } }, draw() { frame(0.016); } };
 if (q.get('level')) loadLevel(+q.get('level'));
 if (q.get('paused')) frame(0.016); else requestAnimationFrame(loop);
 </script>
